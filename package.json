@@ -1,0 +1,7 @@
+{
+  "name": "twitch-local-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local web interface for downloading Twitch videos with yt-dlp",
+  "scripts": { "start": "node server.js" }
+}
