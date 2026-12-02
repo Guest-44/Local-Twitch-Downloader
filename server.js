@@ -38,6 +38,21 @@ function getOutputDir(value) {
   if (!path.isAbsolute(dir)) throw new Error('Save folder must be an absolute path on this computer.');
   return dir;
 }
+function previewFolder(value) {
+  try {
+    const folder = getOutputDir(value);
+    if (!fs.existsSync(folder)) return { folder, exists: false, items: [] };
+    const stats = fs.statSync(folder);
+    if (!stats.isDirectory()) return { folder, exists: false, error: 'That path is a file, not a folder.', items: [] };
+    const items = fs.readdirSync(folder, { withFileTypes: true }).map(entry => {
+      try {
+        const info = fs.statSync(path.join(folder, entry.name));
+        return { name: entry.name, type: entry.isDirectory() ? 'folder' : 'file', size: entry.isDirectory() ? null : info.size, modified: info.mtime.toISOString() };
+      } catch { return null; }
+    }).filter(Boolean).sort((a, b) => (a.type === b.type ? b.modified.localeCompare(a.modified) : a.type === 'folder' ? -1 : 1));
+    return { folder, exists: true, total: items.length, items: items.slice(0, 100) };
+  } catch (error) { return { folder: String(value || ''), exists: false, error: error.message, items: [] }; }
+}
 function publicJob(job) {
   const { proc, ...data } = job; return data;
 }
@@ -58,13 +73,17 @@ function staticFile(req, res) {
 }
 const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url.startsWith('/api/status')) return send(res, 200, { ready: await checkYtDlp(), downloader: ytDlp, platform: process.platform });
+  if (req.method === 'GET' && req.url.startsWith('/api/files')) {
+    const query = new URL(req.url, 'http://127.0.0.1').searchParams;
+    return send(res, 200, previewFolder(query.get('folder')));
+  }
   if (req.method === 'GET' && req.url === '/api/jobs') return send(res, 200, [...jobs.values()].map(publicJob).reverse());
   if (req.method === 'POST' && req.url === '/api/download') {
     try {
       const body = await readBody(req);
       if (!validTwitchUrl(body.url)) return send(res, 400, { error: 'Enter a secure Twitch video or clip URL.' });
       if (!await checkYtDlp()) return send(res, 503, { error: `yt-dlp was not found. Install it and restart this app. See README.md. (Looking for: ${ytDlp})` });
-      const ext = ['mp4', 'mkv', 'webm', 'mp3'].includes(body.ext) ? body.ext : 'mp4';
+      const ext = ['mp4', 'mp3'].includes(body.ext) ? body.ext : 'mp4';
       const height = ['best', '1080', '720', '480', '360'].includes(String(body.height)) ? String(body.height) : 'best';
       const outputDir = getOutputDir(body.folder);
       fs.mkdirSync(outputDir, { recursive: true });
@@ -73,7 +92,7 @@ const server = http.createServer(async (req, res) => {
       jobs.set(id, job);
       const outputName = body.name && String(body.name).trim() ? `${job.name}.%(ext)s` : '%(title).150B.%(ext)s';
       const out = path.join(outputDir, outputName);
-      const args = ['--newline', '--no-warnings', '--progress', '--no-playlist', '--no-overwrites', '--restrict-filenames', '-o', out];
+      const args = ['--newline', '--no-warnings', '--progress', '--no-playlist', '--no-overwrites', '--no-part', '--no-keep-video', '--restrict-filenames', '-o', out];
       if (ext === 'mp3') {
         args.push('-x', '--audio-format', 'mp3');
       } else {

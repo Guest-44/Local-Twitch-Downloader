@@ -8,14 +8,15 @@
 <body>
   <main class="shell">
     <header class="topbar"><a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h17v12l-5 5h-4l-3 3v-3H5V7l-1-4Zm3 2 1 4v9h4v2l2-2h4l3-3V7H9L7 5Zm7 3h2v5h-2V8Zm-4 0h2v5h-2V8Z"/></svg></span><span>LOCAL<span class="brand-dim">/</span>TWITCH</span></a><div class="local-label"><span class="live-dot"></span> ON THIS DEVICE</div></header>
-    <section class="intro"><div class="eyebrow">YOUR ARCHIVE, YOUR RULES</div><h1>Save the moments<br>that <span>matter.</span></h1><p class="lead">Drop in a Twitch link. Choose your format, resolution, and where it lands. Your download goes straight to your computer.</p></section>
+    <div class="workspace-grid">
+    <div class="main-column">
     <section class="card" aria-labelledby="form-title">
       <div class="card-heading"><div><div class="step">01 <span>—</span> NEW DOWNLOAD</div><h2 id="form-title">Set up your download</h2></div><div id="status-chip" class="status-chip checking"><span class="status-dot"></span><span id="status-text">Checking downloader</span></div></div>
       <form id="download-form">
         <label class="field-label" for="url">TWITCH VIDEO OR CLIP LINK</label>
         <div class="url-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 0 1.4 1.4l4-4a3 3 0 0 0-4.2-4.2l-2.3 2.3a1 1 0 0 0 1.4 1.4l2.3-2.3a1 1 0 0 1 1.4 1.4l-4 4ZM13.4 10.6a1 1 0 0 0-1.4-1.4l-4 4a3 3 0 1 0 4.2 4.2l2.3-2.3a1 1 0 1 0-1.4-1.4l-2.3 2.3a1 1 0 0 1-1.4-1.4l4-4Z"/></svg><input id="url" name="url" type="url" placeholder="https://www.twitch.tv/..." required autocomplete="url"><button type="button" class="paste-button" id="paste-button">PASTE</button></div>
         <div class="fields-grid"><div><label class="field-label" for="name">FILE NAME</label><input class="text-input" id="name" name="name" type="text" placeholder="Leave blank to use video title" maxlength="150"></div><div><label class="field-label" for="folder">SAVE TO</label><div class="input-with-icon"><input class="text-input" id="folder" name="folder" type="text" placeholder="Default: Downloads/Twitch Downloads"><span class="folder-icon">↳</span></div></div>
-          <div><label class="field-label" for="ext">FILE FORMAT</label><div class="select-wrap"><select id="ext" name="ext"><option value="mp4">MP4 · widely compatible</option><option value="mkv">MKV · flexible container</option><option value="webm">WebM · web optimized</option><option value="mp3">MP3 · audio only</option></select><span class="select-arrow">⌄</span></div></div>
+          <div><label class="field-label" for="ext">FILE FORMAT</label><div class="select-wrap"><select id="ext" name="ext"><option value="mp4">MP4 · Video</option><option value="mp3">MP3 · Audio only</option></select><span class="select-arrow">⌄</span></div></div>
           <div><label class="field-label" for="height">VIDEO RESOLUTION</label><div class="select-wrap"><select id="height" name="height"><option value="best">Best available</option><option value="1080">Up to 1080p</option><option value="720">Up to 720p</option><option value="480">Up to 480p</option><option value="360">Up to 360p</option></select><span class="select-arrow">⌄</span></div></div>
         </div>
         <div id="form-error" class="form-error" role="alert" hidden></div>
@@ -25,5 +26,16 @@
     </section>
     <section class="queue-section"><div class="queue-heading"><div><div class="step">02 <span>—</span> DOWNLOAD QUEUE</div><h2>Your downloads</h2></div><span class="queue-count" id="queue-count">0 ITEMS</span></div><div id="jobs" class="jobs"><div class="empty-state"><div class="empty-icon">↓</div><div><strong>Nothing in your queue yet</strong><p>Your downloads will show up here.</p></div></div></div></section>
     <footer><span>LOCAL/TWITCH <span class="footer-dot">·</span> RUNS ON YOUR DEVICE</span><a href="/README.md">SETUP GUIDE</a></footer>
+    </div>
+    <aside class="folder-panel" aria-labelledby="folder-title">
+      <div class="folder-panel-heading"><div><div class="step">03 <span>—</span> LOCAL FILES</div><h2 id="folder-title">Folder preview</h2></div><button id="refresh-folder" class="refresh-button" type="button" aria-label="Refresh folder preview" title="Refresh">↻</button></div>
+      <label class="folder-path-label" for="folder-preview-input">SAVE LOCATION</label><input id="folder-preview-input" class="folder-path-input" type="text" placeholder="C:\Users\You\Downloads\Twitch Downloads" autocomplete="off"><div class="folder-path-label preview-label">FOLDER PREVIEW</div>
+      <div class="folder-path" id="folder-preview-path">Loading folder…</div>
+      <div class="folder-summary"><span id="folder-summary-text">Checking folder…</span><span class="local-tag"><span></span> LOCAL</span></div>
+      <div id="folder-error" class="folder-error" hidden></div>
+      <div id="folder-items" class="folder-items"><div class="folder-empty">Reading this folder…</div></div>
+      <div class="folder-footnote">This preview shows files directly inside the selected folder.</div>
+    </aside>
+    </div>
   </main><script src="/app.js"></script>
 </body></html>
